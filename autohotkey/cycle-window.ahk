@@ -11,6 +11,11 @@
 !Down::Send "{Enter}"
 #HotIf
 
+; macOS-like editing shortcuts across apps.
+; Use each app's line-selection behavior (including PSReadLine in Windows mode).
+#Backspace::Send "+{Home}{Backspace}"
+#Delete::Send "+{End}{Delete}"
+
 CycleAppWindows() {
     static orderByExe := Map()
 
