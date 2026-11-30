@@ -61,6 +61,28 @@ git pull --ff-only
 
 適用するには `git pull --ff-only` で更新後、常駐中の `cycle-window.ahk` を再読み込みする。再サインイン時には自動起動の設定から新しい内容が読み込まれる。既存の常駐処理を利用するため、専用キーや追加のスクリプト起動は不要。
 
+## 行頭・行末までの文字削除（AutoHotkey）
+
+macOS の `Cmd+Backspace` / `Cmd+Delete` に相当する操作として、Windows では以下を割り当てる。
+
+| キー | 動作 |
+| --- | --- |
+| `Win+Backspace` | カーソルから現在行の先頭まで削除 |
+| `Win+Delete` | カーソルから現在行の末尾まで削除 |
+
+`cycle-window.ahk` で `Shift+Home` / `Shift+End` による範囲選択と削除キーを送信する。Windows の一般的な入力欄に加え、PowerShell の PSReadLine（Windows モード）でも同じ選択操作が定義されている。ただし実機での動作は未確認。アプリ固有の選択動作や入力モードによって結果が異なる場合がある。
+
+**注意：** 文字入力欄以外でもキーを受け付けるため、ファイル一覧などでは使用しないこと。行頭・行末ですでに選択範囲が空の場合、削除キーによって隣の文字や改行が消える可能性がある。RDP 接続先での動作も接続設定によって異なる。
+
+PowerShell では、次の読み取り専用コマンドで現在のキー割り当てを確認できる。
+
+```powershell
+Get-PSReadLineKeyHandler -Chord 'Shift+Home', 'Shift+End' |
+    Format-Table Key, Function -AutoSize
+```
+
+適用するには `git pull --ff-only` で更新後、常駐中の `cycle-window.ahk` を再読み込みする。追加の常駐プロセスは不要。
+
 ## 選択したURLをEdgeで開く
 
 AutoHotkey v2の `autohotkey/open-url.ahk` を `cycle-window.ahk` から読み込み、選択中のURL文字列をMicrosoft Edgeで開く。新しい常駐プロセスや追加ツールは不要。
