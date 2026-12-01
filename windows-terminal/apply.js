@@ -5,6 +5,18 @@ const bindings = [
   { command: { action: 'prevTab', tabSwitcherMode: 'inOrder' }, keys: 'ctrl+pgup' },
   { command: { action: 'nextTab', tabSwitcherMode: 'inOrder' }, keys: 'ctrl+pgdn' },
   { command: 'closeTab', keys: 'ctrl+w' },
+  // Windows Terminal の現行版はコマンドと出力の一括選択に未対応。
+  // コマンド中断の Ctrl+C を変更せず、直前の出力だけをコピーする。
+  {
+    command: {
+      action: 'multipleActions',
+      actions: [
+        { action: 'selectOutput', direction: 'prev' },
+        { action: 'copy', singleLine: false },
+      ],
+    },
+    keys: 'ctrl+shift+y',
+  },
 ];
 
 // Mask JSONC comments while preserving offsets; then mask trailing commas.

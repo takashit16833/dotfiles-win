@@ -1,4 +1,26 @@
 ﻿function global:prompt {
+    # プロンプトの作業で終了状態が変わる前に記録する。
+    $lastCommandSucceeded = $?
+    # VS Code は独自のシェル統合を行う。Windows Terminal にだけ OSC 133 を送る。
+    $terminalMarks = [bool]$env:WT_SESSION -and $env:TERM_PROGRAM -ne 'vscode'
+    if ($terminalMarks) {
+        $esc = [char]27
+        $bel = [char]7
+        $lastHistory = Get-History -Count 1
+        if ($script:__dotfilesWtHistoryInitialized) {
+            if ($lastHistory -and $lastHistory.Id -ne $script:__dotfilesWtLastHistoryId) {
+                $status = if ($lastCommandSucceeded) { '0' } else { '1' }
+                [Console]::Write("${esc}]133;D;$status$bel")
+            } else {
+                # 空 Enter や Ctrl+C では終了コードを付けない。
+                [Console]::Write("${esc}]133;D$bel")
+            }
+        }
+        [Console]::Write("${esc}]133;A$bel")
+        $script:__dotfilesWtLastHistoryId = if ($lastHistory) { $lastHistory.Id } else { -1 }
+        $script:__dotfilesWtHistoryInitialized = $true
+    }
+
     $location = Get-Location
     $locationPath = $location.Path
     $homePath = $HOME.TrimEnd('\')
@@ -36,7 +58,11 @@
     }
 
     # PowerShell は prompt 関数が返した文字列を入力待ちの記号に使う。
-    return " $([char]0x276F) "
+    $promptText = " $([char]0x276F) "
+    if ($terminalMarks) {
+        $promptText += "$([char]27)]133;B$([char]7)"
+    }
+    return $promptText
 }
 
 # 独自プロンプトの定義後に zoxide を初期化する。

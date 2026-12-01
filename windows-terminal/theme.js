@@ -129,6 +129,10 @@ function patchTheme(original) {
   if (after.profiles?.defaults?.colorScheme !== palette.name) {
     raw = ensureNestedProperty(raw, ['profiles', 'defaults'], 'colorScheme', JSON.stringify(palette.name));
   }
+  // PowerShell が出す OSC 133 マークを利用して直前の出力を識別する。
+  if (JSON.parse(cleanJsonc(raw)).profiles?.defaults?.autoMarkPrompts !== true) {
+    raw = ensureNestedProperty(raw, ['profiles', 'defaults'], 'autoMarkPrompts', 'true');
+  }
   JSON.parse(cleanJsonc(raw));
   return raw;
 }

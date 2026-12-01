@@ -186,7 +186,7 @@ Get-PSReadLineKeyHandler | Where-Object { $_.Key -eq 'Ctrl+r' }
 
 Mac と同じ操作感になるよう、Windows 用の設定を分けて管理する。
 
-- `vscode/keybindings.json`：Explorer、エディタのタブ、パネル、Markdown 切り替え、スクロールのキー操作
+- `vscode/keybindings.json`：Explorer、エディタのタブ、パネル、Markdown 切り替え、スクロール、賢いコピーのキー操作
 - `vscode/settings.json`：補完、JSON 保存時の整形、Markdown Editor の既定設定など。Mac 固有のフォント・パス・見た目の設定は含めない
 
 ### 適用（リポジトリを直接参照）
@@ -278,7 +278,7 @@ Obsidian の「設定 → 外観」でテーマを「デフォルト」、配色
 
 ## Windows Terminal
 
-`windows-terminal/install.ps1` は、タブ操作のキー割り当てと **Noctis Blue One Dark** の配色を `settings.json` に自動適用する。既存の配色・プロファイル・コメントは維持し、更新前には日時付きバックアップを保存する。同じ状態での再実行は変更しない。
+`windows-terminal/install.ps1` は、タブ操作・出力コピーのキー割り当てと **Noctis Blue One Dark** の配色を `settings.json` に自動適用する。既存の配色・プロファイル・コメントは維持し、更新前には日時付きバックアップを保存する。同じ状態での再実行は変更しない。
 
 ```powershell
 cd ~/workspace/dotfiles-win
@@ -298,7 +298,16 @@ git pull --ff-only
 
 既存のキー割り当てに競合があれば上書きせず中断する。設定ファイルが複数見つかる場合（正式版・Preview版など）は `-SettingsPath 'C:\...\settings.json'` で明示的に選択する。
 
-「賢いコピー」は独自設定せず、Windows Terminal 標準のコピーを利用する。以前手動で追加した `Ctrl+Alt+C` や `autoMarkPrompts` は自動削除しない。
+### 直前のコマンドのコピー
+
+- **VS Code の統合ターミナル**：`Ctrl+Shift+Y` で直前のコマンドと実行結果をまとめてコピーする（`workbench.action.terminal.copyLastCommandAndLastCommandOutput`）。PowerShell のシェル統合が必要。`Ctrl+C` は従来の選択範囲のコピー／コマンド中断に使える。
+- **Windows Terminal**：`Ctrl+Shift+Y` で直前の**実行結果だけ**をコピーする。Windows Terminal 1.25 時点でコマンドと出力の一括選択は未対応（[microsoft/terminal #20727](https://github.com/microsoft/terminal/issues/20727)）。`Ctrl+C` は従来どおり。
+
+Windows Terminal では `powershell/prompt.ps1` がシェル統合用の OSC 133 区切り情報を送り、`windows-terminal/install.ps1` が `autoMarkPrompts` とショートカットを設定する。既存の `Ctrl+Shift+Y` と競合する場合は、上書きせずエラーを出す。以前の手動設定 `Ctrl+Alt+C` は自動削除しない。
+
+適用：`git pull --ff-only` 後、`powershell/install.ps1` と `windows-terminal/install.ps1` を実行し、ターミナルを開き直す。VS Code は上記のシンボリックリンクがあれば更新されたキー設定を直接参照する。
+
+動作確認：`Write-Output 'smart-copy-test'` を実行して、何も選択せず `Ctrl+Shift+Y`、メモ帳などに貼り付ける。VS Code はコマンドと `smart-copy-test`、Windows Terminal は `smart-copy-test` だけがコピーされる想定。実機での確認は別途必要。
 
 ## 旧 AutoHotkey 設定の解除・アンインストール
 

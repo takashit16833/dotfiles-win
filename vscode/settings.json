@@ -13,6 +13,8 @@
     "editor.suggest.showWords": true,
     "editor.suggest.localityBonus": true,
     "editor.acceptSuggestionOnEnter": "off",
+    // 実行コマンドと出力を識別し、賢いコピーに使用する
+    "terminal.integrated.shellIntegration.enabled": true,
     // ターミナル: 実行中のコマンドを上部に固定しない
     "terminal.integrated.stickyScroll.enabled": false,
     // JSON / JSONC は保存時に標準フォーマッタで整形する
