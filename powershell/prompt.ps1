@@ -1,4 +1,18 @@
 ﻿function global:prompt {
+    # Windows Terminal only; VS Code already has its own shell integration.
+    # Terminal autoMarkPrompts inserts OSC 133;C at the output boundary on Enter.
+    $isWindowsTerminal = [bool]$env:WT_SESSION -and $env:TERM_PROGRAM -ne 'vscode' -and
+        -not [Console]::IsOutputRedirected
+    if ($isWindowsTerminal) {
+        $esc = [char]27
+        $bel = [char]7
+        if ($script:__dotfilesWtPromptSeen) {
+            [Console]::Write("$esc]133;D$bel")
+        }
+        [Console]::Write("$esc]133;A$bel")
+        $script:__dotfilesWtPromptSeen = $true
+    }
+
     $location = Get-Location
     $locationPath = $location.Path
     $homePath = $HOME.TrimEnd('\')
@@ -36,7 +50,11 @@
     }
 
     # PowerShell は prompt 関数が返した文字列を入力待ちの記号に使う。
-    return " $([char]0x276F) "
+    $promptText = " $([char]0x276F) "
+    if ($isWindowsTerminal) {
+        $promptText += "$([char]27)]133;B$([char]7)"
+    }
+    return $promptText
 }
 
 # 独自プロンプトの定義後に zoxide を初期化する。

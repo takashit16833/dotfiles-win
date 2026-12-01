@@ -255,7 +255,7 @@ foreach ($name in @('keybindings.json', 'settings.json')) {
 
 Explorer / エディタ / パネルのフォーカスに応じて操作が切り替わる。
 
-VS Code の賢いコピーはシェル統合（標準で有効）を利用する。PowerShell でコマンドを一度実行した後、選択範囲なしで `Ctrl+Alt+C` を押し、メモ帳などへ貼り付けて確認する。選択した文字列がある場合はその文字列を優先する。`Ctrl+C` のコピー／コマンド中断は従来どおり。Windows Terminal の設定は変更しない。
+VS Code の賢いコピーはシェル統合（標準で有効）を利用する。PowerShell でコマンドを一度実行した後、選択範囲なしで `Ctrl+Alt+C` を押し、メモ帳などへ貼り付けて確認する。選択した文字列がある場合はその文字列を優先する。`Ctrl+C` のコピー／コマンド中断は従来どおり。Windows Terminal も同じキーを使うが、コピー範囲は下記のとおり異なる。
 
 ## Obsidian（Noctis Blue One Dark）
 
@@ -281,7 +281,7 @@ Obsidian の「設定 → 外観」でテーマを「デフォルト」、配色
 
 ## Windows Terminal
 
-`windows-terminal/install.ps1` は、タブ操作のキー割り当てと **Noctis Blue One Dark** の配色を `settings.json` に自動適用する。既存の配色・プロファイル・コメントは維持し、更新前には日時付きバックアップを保存する。同じ状態での再実行は変更しない。
+`windows-terminal/install.ps1` は、タブ操作・出力コピーのキー割り当てと **Noctis Blue One Dark** の配色を `settings.json` に自動適用する。既存の配色・プロファイル・コメントは維持し、更新前には日時付きバックアップを保存する。同じ状態での再実行は変更しない。
 
 ```powershell
 cd ~/workspace/dotfiles-win
@@ -298,10 +298,21 @@ git pull --ff-only
 | `Ctrl+PageUp` | 左のタブ（表示順） |
 | `Ctrl+PageDown` | 右のタブ（表示順） |
 | `Ctrl+W` | 現在のタブを閉じる |
+| `Ctrl+Alt+C` | 直前の実行結果をコピー（コマンド部分は含まない） |
 
 既存のキー割り当てに競合があれば上書きせず中断する。設定ファイルが複数見つかる場合（正式版・Preview版など）は `-SettingsPath 'C:\...\settings.json'` で明示的に選択する。
 
-「賢いコピー」は独自設定せず、Windows Terminal 標準のコピーを利用する。以前手動で追加した `Ctrl+Alt+C` や `autoMarkPrompts` は自動削除しない。
+Windows Terminal では `Ctrl+Alt+C` に `selectOutput(prev)` → `copy` を割り当てる。選択済みの文字列より直前の出力を優先するので、任意の選択範囲は従来の `Ctrl+C` でコピーする。コマンド＋実行結果の一括コピーは未対応（[機能要望 #20727](https://github.com/microsoft/terminal/issues/20727)）。
+
+**PowerShell のプロンプト連携も必要。** `powershell/prompt.ps1` が Windows Terminal にだけ OSC 133 の区切り情報を送り、`windows-terminal/install.ps1` が `autoMarkPrompts` を有効にする。既に `prompt.ps1` をプロファイルから読み込んでいる場合は再登録不要。未登録なら `powershell/install.ps1` で登録する。
+
+```powershell
+cd ~/workspace/dotfiles-win
+git pull --ff-only
+.\\windows-terminal\\install.ps1
+```
+
+新しい Windows Terminal の PowerShell タブを開き、`Write-Output 'smart-copy-test'` の実行後、何も選択せず `Ctrl+Alt+C` を押して貼り付ける。実行結果だけがコピーされる想定。既存の `Ctrl+Alt+C` と競合する場合は上書きせずエラーを出す。Windows Terminal 1.21 以降が必要。実機での検証は未実施。
 
 ## 旧 AutoHotkey 設定の解除・アンインストール
 

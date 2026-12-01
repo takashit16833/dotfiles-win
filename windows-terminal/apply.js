@@ -5,6 +5,17 @@ const bindings = [
   { command: { action: 'prevTab', tabSwitcherMode: 'inOrder' }, keys: 'ctrl+pgup' },
   { command: { action: 'nextTab', tabSwitcherMode: 'inOrder' }, keys: 'ctrl+pgdn' },
   { command: 'closeTab', keys: 'ctrl+w' },
+  // Only the last command output is selectable; keep Ctrl+C untouched.
+  {
+    command: {
+      action: 'multipleActions',
+      actions: [
+        { action: 'selectOutput', direction: 'prev' },
+        { action: 'copy', singleLine: false },
+      ],
+    },
+    keys: 'ctrl+alt+c',
+  },
 ];
 
 // Mask JSONC comments while preserving offsets; then mask trailing commas.
@@ -57,9 +68,11 @@ function locateActions(cleaned) {
         if (cleaned[i] === '\\') i += 2;
         else if (cleaned[i++] === '"') break;
       }
+      const end = i;
+      i--; // Preserve the next character for nesting-depth calculation.
       if (depth !== 1) continue;
-      const key = JSON.parse(cleaned.slice(start, i));
-      let j = i;
+      const key = JSON.parse(cleaned.slice(start, end));
+      let j = end;
       while (/\s/.test(cleaned[j] || '')) j++;
       if (key !== 'actions' || cleaned[j] !== ':') continue;
       j++;
@@ -99,6 +112,15 @@ function patch(original) {
   if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('Expected settings object');
   if (settings.actions !== undefined && !Array.isArray(settings.actions)) throw new Error('Invalid actions');
   const actions = settings.actions || [];
+  // Protect mappings stored in newer Windows Terminal's keybindings array.
+  if (settings.keybindings !== undefined && !Array.isArray(settings.keybindings)) {
+    throw new Error('Invalid keybindings');
+  }
+  const separate = settings.keybindings || [];
+  if (separate.some(x => x && (Array.isArray(x.keys) ? x.keys : [x.keys])
+      .some(k => typeof k === 'string' && k.toLowerCase() === 'ctrl+alt+c'))) {
+    throw new Error('Existing shortcut conflict: ctrl+alt+c. No settings changed.');
+  }
   const missing = [];
   for (const binding of bindings) {
     const existing = actions.filter(x => x && typeof x.keys === 'string' && x.keys.toLowerCase() === binding.keys);

@@ -129,6 +129,10 @@ function patchTheme(original) {
   if (after.profiles?.defaults?.colorScheme !== palette.name) {
     raw = ensureNestedProperty(raw, ['profiles', 'defaults'], 'colorScheme', JSON.stringify(palette.name));
   }
+  // Command boundaries use PowerShell OSC 133 marks and Terminal's Enter marker.
+  if (JSON.parse(cleanJsonc(raw)).profiles?.defaults?.autoMarkPrompts !== true) {
+    raw = ensureNestedProperty(raw, ['profiles', 'defaults'], 'autoMarkPrompts', 'true');
+  }
   JSON.parse(cleanJsonc(raw));
   return raw;
 }
