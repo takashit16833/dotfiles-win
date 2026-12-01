@@ -60,34 +60,39 @@ function cleanJsonc(input) {
 }
 
 function locateActions(cleaned) {
+  // Walk the JSONC with depth tracking. Do not skip the character immediately
+  // after a JSON string: it may close an object and change the nesting depth.
   let depth = 0;
   for (let i = 0; i < cleaned.length; i++) {
     const c = cleaned[i];
     if (c === '"') {
-      const start = i++;
+      const start = i;
+      i++;
       while (i < cleaned.length) {
         if (cleaned[i] === '\\') i += 2;
         else if (cleaned[i++] === '"') break;
       }
-      if (depth !== 1) continue;
-      const key = JSON.parse(cleaned.slice(start, i));
-      let j = i;
+      const end = i;
+      i--; // Resume at the first character following the quoted string.
+      if (depth !== 1 || JSON.parse(cleaned.slice(start, end)) !== 'actions') continue;
+      let j = end;
       while (/\s/.test(cleaned[j] || '')) j++;
-      if (key !== 'actions' || cleaned[j] !== ':') continue;
-      j++;
+      if (cleaned[j++] !== ':') continue; // A string value, not a member name.
       while (/\s/.test(cleaned[j] || '')) j++;
       if (cleaned[j] !== '[') throw new Error('Top-level actions must be an array');
-      let bracketDepth = 0;
+      let bracketDepth = 0, quoted = false;
       for (let k = j; k < cleaned.length; k++) {
         if (cleaned[k] === '"') {
+          quoted = true;
           k++;
           while (k < cleaned.length) {
             if (cleaned[k] === '\\') k += 2;
             else if (cleaned[k++] === '"') break;
           }
           k--;
-        } else if (cleaned[k] === '[') bracketDepth++;
-        else if (cleaned[k] === ']' && --bracketDepth === 0) return { open: j, close: k };
+          quoted = false;
+        } else if (!quoted && cleaned[k] === '[') bracketDepth++;
+        else if (!quoted && cleaned[k] === ']' && --bracketDepth === 0) return { open: j, close: k };
       }
       throw new Error('Unterminated actions array');
     }
