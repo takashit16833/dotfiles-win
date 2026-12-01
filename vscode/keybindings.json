@@ -1,11 +1,4 @@
 [
-    // 賢いコピー: 直前のコマンドと出力をまとめてコピー。Ctrl+C は従来の動作を維持。
-    {
-        "key": "ctrl+shift+y",
-        "command": "workbench.action.terminal.copyLastCommandAndLastCommandOutput",
-        "when": "terminalFocus"
-    },
-
     // エディタのタブ移動（Markdown Editor / Lazygit 内でも Mac 側と同じ操作）
     {
         "key": "ctrl+pagedown",
