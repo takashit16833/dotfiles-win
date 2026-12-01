@@ -123,6 +123,14 @@ function patch(original) {
     .some(k => typeof k === 'string' && k.toLowerCase() === key);
   const sameCommand = (left, right) => {
     if (left === right) return true;
+    // Windows Terminal may serialize a simple action as either "closeTab"
+    // or {"action":"closeTab"}. They are equivalent only if no extra options exist.
+    if (typeof left === 'string' && right && typeof right === 'object' && !Array.isArray(right)) {
+      return Object.keys(right).length === 1 && right.action === left;
+    }
+    if (typeof right === 'string' && left && typeof left === 'object' && !Array.isArray(left)) {
+      return Object.keys(left).length === 1 && left.action === right;
+    }
     if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return false;
     if (Array.isArray(left) || Array.isArray(right)) {
       return Array.isArray(left) && Array.isArray(right) &&
