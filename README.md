@@ -312,7 +312,7 @@ git pull --ff-only
 .\\windows-terminal\\install.ps1
 ```
 
-新しい Windows Terminal の PowerShell タブを開き、`Write-Output 'smart-copy-test'` の実行後、何も選択せず `Ctrl+Alt+C` を押して貼り付ける。実行結果だけがコピーされる想定。既存の `Ctrl+Alt+C` と競合する場合は上書きせずエラーを出す。Windows Terminal 1.21 以降が必要。実機での検証は未実施。
+新しい Windows Terminal の PowerShell タブを開き、`Write-Output 'smart-copy-test'` の実行後、何も選択せず `Ctrl+Alt+C` を押して貼り付ける。実行結果だけがコピーされる想定。既存の `Ctrl+Alt+C` が同じ操作を指していれば設定を変更せず正常終了し、異なる操作なら上書きせずエラーを出す。`actions` と `keybindings` を ID で結び付けた設定にも対応する。Windows Terminal 1.21 以降が必要。実機での検証は未実施。
 
 ## 旧 AutoHotkey 設定の解除・アンインストール
 
