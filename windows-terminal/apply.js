@@ -117,15 +117,32 @@ function patch(original) {
     throw new Error('Invalid keybindings');
   }
   const separate = settings.keybindings || [];
-  if (separate.some(x => x && (Array.isArray(x.keys) ? x.keys : [x.keys])
-      .some(k => typeof k === 'string' && k.toLowerCase() === 'ctrl+alt+c'))) {
-    throw new Error('Existing shortcut conflict: ctrl+alt+c. No settings changed.');
-  }
+  // Resolve ID-based keybindings introduced in newer Windows Terminal versions.
+  // An equivalent existing shortcut is already configured; do not add another.
+  const matchesKeys = (entry, key) => (Array.isArray(entry?.keys) ? entry.keys : [entry?.keys])
+    .some(k => typeof k === 'string' && k.toLowerCase() === key);
+  const sameCommand = (left, right) => {
+    if (left === right) return true;
+    if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return false;
+    if (Array.isArray(left) || Array.isArray(right)) {
+      return Array.isArray(left) && Array.isArray(right) &&
+        left.length === right.length && left.every((item, i) => sameCommand(item, right[i]));
+    }
+    const keysA = Object.keys(left).sort(), keysB = Object.keys(right).sort();
+    return keysA.length === keysB.length &&
+      keysA.every((key, i) => key === keysB[i] && sameCommand(left[key], right[key]));
+  };
   const missing = [];
   for (const binding of bindings) {
-    const existing = actions.filter(x => x && typeof x.keys === 'string' && x.keys.toLowerCase() === binding.keys);
+    const direct = actions.filter(x => x && matchesKeys(x, binding.keys));
+    const byId = separate.filter(x => x && matchesKeys(x, binding.keys)).map(x => {
+      const targets = actions.filter(action => action && action.id === x.id);
+      return targets.length === 1 ? targets[0] : null;
+    });
+    const existing = [...direct, ...byId];
     if (existing.length) {
-      if (existing.length !== 1 || JSON.stringify(existing[0].command) !== JSON.stringify(binding.command)) {
+      if (existing.length !== 1 || !existing[0] ||
+          !sameCommand(existing[0].command, binding.command)) {
         throw new Error('Existing shortcut conflict: ' + binding.keys + '. No settings changed.');
       }
     } else missing.push(binding);
