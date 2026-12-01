@@ -251,8 +251,11 @@ foreach ($name in @('keybindings.json', 'settings.json')) {
 | Markdown Editor | `Ctrl+E` | 編集・プレビューを切り替える |
 | テキストエディタ | `Alt+PageUp/Down` | 1行ずつスクロール |
 | テキストエディタ | `PageUp/Down` | 半ページずつスクロール |
+| VS Code 統合ターミナル | `Ctrl+Alt+C` | 選択中は選択範囲、未選択なら直前のコマンド＋実行結果をコピー |
 
 Explorer / エディタ / パネルのフォーカスに応じて操作が切り替わる。
+
+VS Code の賢いコピーはシェル統合（標準で有効）を利用する。PowerShell でコマンドを一度実行した後、選択範囲なしで `Ctrl+Alt+C` を押し、メモ帳などへ貼り付けて確認する。選択した文字列がある場合はその文字列を優先する。`Ctrl+C` のコピー／コマンド中断は従来どおり。Windows Terminal の設定は変更しない。
 
 ## Obsidian（Noctis Blue One Dark）
 

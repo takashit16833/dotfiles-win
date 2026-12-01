@@ -1,4 +1,17 @@
 [
+    // 賢いコピー: 選択中はその範囲、未選択なら直前のコマンドと実行結果をコピー。
+    // Ctrl+C（選択範囲コピー／コマンド中断）は変更しない。
+    {
+        "key": "ctrl+alt+c",
+        "command": "workbench.action.terminal.copySelection",
+        "when": "terminalFocus && terminalTextSelected"
+    },
+    {
+        "key": "ctrl+alt+c",
+        "command": "workbench.action.terminal.copyLastCommandAndLastCommandOutput",
+        "when": "terminalFocus && !terminalTextSelected"
+    },
+
     // エディタのタブ移動（Markdown Editor / Lazygit 内でも Mac 側と同じ操作）
     {
         "key": "ctrl+pagedown",
